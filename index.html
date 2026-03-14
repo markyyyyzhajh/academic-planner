@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Planner Pro - Your Smart Study Companion</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">📚</div>
+                <h1>AcademicHub Pro</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" onclick="showSection('dashboard')" class="nav-link active">📊 Dashboard</a></li>
+                <li><a href="#" onclick="showSection('schedule')" class="nav-link">📅 Schedule</a></li>
+                <li><a href="#" onclick="showSection('calendar')" class="nav-link">🗓️ Calendar</a></li>
+                <li><a href="#" onclick="showSection('todo')" class="nav-link">✓ To-Do List</a></li>
+                <li><a href="#" onclick="showSection('assignments')" class="nav-link">📝 Assignments</a></li>
+                <li><a href="#" onclick="showSection('quizzes')" class="nav-link">❓ Quizzes</a></li>
+                <li><a href="#" onclick="showSection('grades')" class="nav-link">📊 Grades</a></li>
+                <li><a href="#" onclick="showSection('notes')" class="nav-link">📋 Notes</a></li>
+                <li><a href="#" onclick="showSection('pomodoro')" class="nav-link">⏱️ Pomodoro</a></li>
+                <li><a href="#" onclick="showSection('settings')" class="nav-link">⚙️ Settings</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button onclick="toggleTheme()" class="theme-toggle">🌙 Dark Mode</button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-content">
+                    <div>
+                        <h2 id="pageTitle">Dashboard</h2>
+                        <p id="pageSubtitle" class="subtitle"></p>
+                    </div>
+                    <div class="header-actions">
+                        <input type="text" id="searchBox" placeholder="Search tasks, classes..." class="search-box">
+                        <button onclick="toggleNotifications()" class="btn-icon" title="Notifications">🔔</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>📅 Today's Schedule</h3>
+                            <span class="card-date" id="todayDate"></span>
+                        </div>
+                        <div id="todaySchedule" class="schedule-list">Loading...</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>⚠️ Due Soon (7 Days)</h3>
+                            <span id="dueSoonCount" class="card-badge urgent"></span>
+                        </div>
+                        <div id="dueSoon" class="task-list">No tasks due soon</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>📊 Academic Overview</h3>
+                        </div>
+                        <div id="academicOverview" class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">Total Classes</span>
+                                <span class="stat-value" id="totalClasses">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Pending Tasks</span>
+                                <span class="stat-value" id="pendingTasks">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">GPA</span>
+                                <span class="stat-value" id="avgGrade">--</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Completion</span>
+                                <span class="stat-value" id="completionRate">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Class Schedule Section -->
+            <section id="schedule" class="section">
+                <div class="section-header">
+                    <div>
+                        <h3>Class Schedule</h3>
+                        <p class="section-subtitle">Manage your weekly classes (7 AM - 4 PM)</p>
+                    </div>
+                    <button onclick="showAddScheduleModal()" class="btn btn-primary btn-lg">+ Add Class</button>
+                </div>
+                <div class="schedule-container">
+                    <div id="scheduleView" class="weekly-schedule"></div>
+                    <div class="schedule-list-view" id="scheduleListView"></div>
+                </div>
+            </section>
+
+            <!-- Calendar Section -->
+            <section id="calendar" class="section">
+                <div class="section-header">
+                    <div>
+                        <h3>Calendar</h3>
+                        <p class="section-subtitle" id="calendarSubtitle">View all your tasks, assignments & quizzes</p>
+                    </div>
+                    <div class="calendar-controls">
+                        <button onclick="previousMonth()" class="btn btn-icon-btn">◀ Prev</button>
+                        <span id="currentMonth" class="month-year"></span>
+                        <button onclick="nextMonth()" class="btn btn-icon-btn">Next ▶</button>
+                        <button onclick="goToToday()" class="btn btn-secondary">Today</button>
+                    </div>
+                </div>
+                <div class="calendar-wrapper">
+                    <div id="calendarView" class="calendar"></div>
+                    <div class="calendar-sidebar">
+                        <div class="calendar-details">
+                            <h4 id="selectedDateTitle">Select a Date</h4>
+                            <div id="selectedDateEvents" class="date-events"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- To-Do List Section -->
+            <section id="todo" class="section">
+                <div class="section-header">
+                    <div>
+                        <h3>To-Do List</h3>
+                        <p class="section-subtitle">Track your tasks (synced with calendar)</p>
+                    </div>
+                    <button onclick="showAddTodoModal()" class="btn btn-primary btn-lg">+ Add Task</button>
+                </div>
+                <div class="todo-container">
+                    <div class="todo-controls">
+                        <div class="todo-filters">
+                            <button onclick="filterTodos('all')" class="filter-btn active">All</button>
+                            <button onclick="filterTodos('active')" class="filter-btn">Active</button>
+                            <button onclick="filterTodos('completed')" class="filter-btn">Completed</button>
+                            <button onclick="filterTodos('urgent')" class="filter-btn">🔴 Urgent</button>
+                            <button onclick="filterTodos('overdue')" class="filter-btn">⚠️ Overdue</button>
+                        </div>
+                        <div class="todo-sort">
+                            <select onchange="sortTodos(this.value)" class="sort-select">
+                                <option value="date">Sort by Date</option>
+                                <option value="priority">Sort by Priority</option>
+                                <option value="subject">Sort by Subject</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="todoList" class="todo-list"></div>
+                </div>
+            </section>
+
+            <!-- Assignments Section -->
+            <section id="assignments" class="section">
+                <div class="section-header">
+                    <div>
+                        <h3>Assignments & Deadlines</h3>
+                        <p class="section-subtitle">Track all your assignments (synced with calendar)</p>
+                    </div>
+                    <button onclick="showAddAssignmentModal()" class="btn btn-primary btn-lg">+ New Assignment</button>
+                </div>
+                <div class="assignments-container">
+                    <div class="assignment-filters">
+                        <button onclick="filterAssignments('all')" class="filter-btn active">All</button>
+                        <button onclick="filterAssignments('pending')" class="filter-btn">Pending</button>
+                        <button onclick="filterAssignments('submitted')" class="filter-btn">Submitted</button>
+                        <button onclick="filterAssignments('overdue')" class="filter-btn">Overdue</button>
+                    </div>
+                    <div id="assignmentsList" class="assignments-list"></div>
+                </div>
+            </section>
+
+            <!-- Quizzes Section -->
+            <section id="quizzes" class="section">
+                <div class="section-header">
+                    <div>
+                        <h3>Quizzes & Exams</h3>
+                        <p class="section-subtitle">Schedule your assessments (synced with calendar)</p>
+                    </div>
+                    <button onclick="showAddQuizModal()" class="btn btn-primary btn-lg">+ Add Quiz</button>
+                </div>
+                <div class="quizzes-container">
+                    <div class="quiz-filters">
+                        <button onclick="filterQuizzes('all')" class="filter-btn active">All</button>
+                        <button onclick="filterQuizzes('upcoming')" class="filter-btn">Upcoming</button>
+                        <button onclick="filterQuizzes('completed')" class="filter-btn">Completed</button>
+                    </div>
+                    <div id="quizzesList" class="quizzes-list"></div>
+                </div>
+            </section>
+
+            <!-- Grades Section -->
+            <section id="grades" class="section">
+                <div class="section-header">
+                    <div>
+                        <h3>Grade Tracker</h3>
+                        <p class="section-subtitle">Monitor your academic performance</p>
+                    </div>
+                    <button onclick="showAddGradeModal()" class="btn btn-primary btn-lg">+ Add Grade</button>
+                </div>
+                <div class="grades-container">
+                    <div id="gradesList" class="grades-list"></div>
+                    <div class="grades-stats">
+                        <div class="stat-card">
+                            <h4>GPA Summary</h4>
+                            <div id="gpaStats"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notes Section -->
+            <section id="notes" class="section">
+                <div class="section-header">
+                    <div>
+                        <h3>Study Notes</h3>
+                        <p class="section-subtitle">Organize your learning materials</p>
+                    </div>
+                    <button onclick="showAddNoteModal()" class="btn btn-primary btn-lg">+ New Note</button>
+                </div>
+                <div class="notes-container">
+                    <div id="notesList" class="notes-list"></div>
+                </div>
+            </section>
+
+            <!-- Pomodoro Timer Section -->
+            <section id="pomodoro" class="section">
+                <div class="section-header">
+                    <div>
+                        <h3>Pomodoro Timer</h3>
+                        <p class="section-subtitle">Focus and boost your productivity</p>
+                    </div>
+                </div>
+                <div class="pomodoro-container">
+                    <div class="pomodoro-timer">
+                        <div class="timer-display" id="timerDisplay">25:00</div>
+                        <div class="timer-label" id="timerLabel">Work Time</div>
+                        <div class="timer-buttons">
+                            <button onclick="startTimer()" class="btn btn-primary">Start</button>
+                            <button onclick="pauseTimer()" class="btn btn-secondary">Pause</button>
+                            <button onclick="resetTimer()" class="btn btn-secondary">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="section">
+                <div class="section-header">
+                    <h3>Settings & Preferences</h3>
+                </div>
+                <div class="settings-container">
+                    <div class="settings-group">
+                        <h4>🎨 Appearance</h4>
+                        <label class="setting-item">
+                            <input type="checkbox" id="darkModeToggle">
+                            Enable Dark Mode
+                        </label>
+                    </div>
+                    <div class="settings-group">
+                        <h4>🔔 Notifications</h4>
+                        <label class="setting-item">
+                            <input type="checkbox" id="notificationsToggle" checked>
+                            Enable Notifications
+                        </label>
+                    </div>
+                    <div class="settings-group">
+                        <h4>💾 Data Management</h4>
+                        <button onclick="exportData()" class="btn btn-secondary">📥 Export Data</button>
+                        <button onclick="importData()" class="btn btn-secondary">📤 Import Data</button>
+                        <button onclick="clearAllData()" class="btn btn-danger">🗑️ Clear All Data</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Schedule Modal -->
+    <div id="addScheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Class</h3>
+                <span class="close" onclick="closeModal('addScheduleModal')">&times;</span>
+            </div>
+            <form onsubmit="addScheduleClass(event)">
+                <div class="form-group">
+                    <label>Class Name *</label>
+                    <input type="text" id="className" placeholder="e.g., Mathematics 101" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Instructor Name *</label>
+                        <input type="text" id="classInstructor" placeholder="e.g., Dr. Smith" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Room Number *</label>
+                        <input type="text" id="classRoom" placeholder="e.g., 302" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Day *</label>
+                        <select id="classDay" required>
+                            <option value="">Select Day</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Time *</label>
+                        <input type="time" id="classStartTime" required min="07:00" max="16:00">
+                    </div>
+                    <div class="form-group">
+                        <label>End Time *</label>
+                        <input type="time" id="classEndTime" required min="07:00" max="16:00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Class Color</label>
+                    <input type="color" id="classColor" value="#3b82f6">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Class</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Todo Modal -->
+    <div id="addTodoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Task</h3>
+                <span class="close" onclick="closeModal('addTodoModal')">&times;</span>
+            </div>
+            <form onsubmit="addTodo(event)">
+                <div class="form-group">
+                    <label>Task Title *</label>
+                    <input type="text" id="todoTitle" placeholder="What do you need to do?" required>
+                </div>
+                <div class="form-group">
+                    <label>Subject/Course *</label>
+                    <input type="text" id="todoSubject" placeholder="e.g., Mathematics" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="todoDescription" placeholder="Add more details..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Due Date *</label>
+                        <input type="date" id="todoDueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Time</label>
+                        <input type="time" id="todoDueTime">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="todoPriority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Task</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Assignment Modal -->
+    <div id="addAssignmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Assignment</h3>
+                <span class="close" onclick="closeModal('addAssignmentModal')">&times;</span>
+            </div>
+            <form onsubmit="addAssignment(event)">
+                <div class="form-group">
+                    <label>Assignment Title *</label>
+                    <input type="text" id="assignmentTitle" placeholder="Assignment name" required>
+                </div>
+                <div class="form-group">
+                    <label>Course *</label>
+                    <input type="text" id="assignmentCourse" placeholder="Course name" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="assignmentDescription" placeholder="Assignment details..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Due Date *</label>
+                        <input type="date" id="assignmentDueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="assignmentPriority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Assignment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Quiz Modal -->
+    <div id="addQuizModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Quiz/Exam</h3>
+                <span class="close" onclick="closeModal('addQuizModal')">&times;</span>
+            </div>
+            <form onsubmit="addQuiz(event)">
+                <div class="form-group">
+                    <label>Quiz/Exam Name *</label>
+                    <input type="text" id="quizTitle" placeholder="e.g., Midterm Exam" required>
+                </div>
+                <div class="form-group">
+                    <label>Course *</label>
+                    <input type="text" id="quizCourse" placeholder="Course name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="quizDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" id="quizTime">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Duration (minutes)</label>
+                    <input type="number" id="quizDuration" placeholder="60" min="15" max="300">
+                </div>
+                <div class="form-group">
+                    <label>Location/Room</label>
+                    <input type="text" id="quizLocation" placeholder="Room number or location">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Quiz</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Grade Modal -->
+    <div id="addGradeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Grade</h3>
+                <span class="close" onclick="closeModal('addGradeModal')">&times;</span>
+            </div>
+            <form onsubmit="addGrade(event)">
+                <div class="form-group">
+                    <label>Course Name *</label>
+                    <input type="text" id="gradeCourse" placeholder="Course name" required>
+                </div>
+                <div class="form-group">
+                    <label>Assignment/Exam Name *</label>
+                    <input type="text" id="gradeAssignment" placeholder="Name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Score *</label>
+                        <input type="number" id="gradeScore" placeholder="Score" min="0" max="100" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Weight (%)</label>
+                        <input type="number" id="gradeWeight" placeholder="100" min="0" max="100" value="100">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="gradeDate" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Grade</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Note Modal -->
+    <div id="addNoteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Note</h3>
+                <span class="close" onclick="closeModal('addNoteModal')">&times;</span>
+            </div>
+            <form onsubmit="addNote(event)">
+                <div class="form-group">
+                    <label>Note Title *</label>
+                    <input type="text" id="noteTitle" placeholder="Note title" required>
+                </div>
+                <div class="form-group">
+                    <label>Subject/Course</label>
+                    <input type="text" id="noteCourse" placeholder="Course name">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="noteCategory">
+                        <option value="lecture">Lecture Notes</option>
+                        <option value="study">Study Notes</option>
+                        <option value="ideas">Ideas</option>
+                        <option value="summary">Summary</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Content</label>
+                    <textarea id="noteContent" placeholder="Write your notes here..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Save Note</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
